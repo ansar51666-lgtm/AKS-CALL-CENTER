@@ -6,15 +6,17 @@ on:
   push:
     paths:
       - "AKS_CALL_CENTER_GitHub_Project.zip"
+      - ".github/workflows/build-apk.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,9 +24,14 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
       - name: Extract project
-        run: unzip -o AKS_CALL_CENTER_GitHub_Project.zip -d extracted
+        run: |
+          unzip -o AKS_CALL_CENTER_GitHub_Project.zip -d extracted
+          test -f extracted/AKS_CALL_CENTER/app/build.gradle.kts
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -32,7 +39,8 @@ jobs:
           gradle-version: "8.9"
 
       - name: Build APK
-        run: gradle -p extracted/AKS_CALL_CENTER assembleDebug
+        run: |
+          gradle -p extracted/AKS_CALL_CENTER --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
